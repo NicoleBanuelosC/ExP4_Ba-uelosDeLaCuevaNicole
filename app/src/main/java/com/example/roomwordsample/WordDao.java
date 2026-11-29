@@ -1,34 +1,23 @@
 package com.example.roomwordsample;
 
-import android.content.Context;
+import androidx.lifecycle.LiveData;
+import androidx.room.Dao;
+import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
+import androidx.room.Query;
 
-import androidx.room.Database;
-import androidx.room.Room;
-import androidx.room.RoomDatabase;
+import java.util.List;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+@Dao
+public interface WordDao {
 
-@Database(entities = {Word.class}, version = 1, exportSchema = false)
-public abstract class WordRoomDatabase extends RoomDatabase {
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    void insert(Word word);
 
-    public abstract WordDao wordDao();
+    @Query("DELETE FROM word_table")
+    void deleteAll();
 
-    private static volatile WordRoomDatabase INSTANCE;
-    private static final int NUMBER_OF_THREADS = 4;
-    static final ExecutorService databaseWriteExecutor =
-            Executors.newFixedThreadPool(NUMBER_OF_THREADS);
-
-    static WordRoomDatabase getDatabase(final Context context) {
-        if (INSTANCE == null) {
-            synchronized (WordRoomDatabase.class) {
-                if (INSTANCE == null) {
-                    INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
-                                    WordRoomDatabase.class, "word_database")
-                            .build();
-                }
-            }
-        }
-        return INSTANCE;
-    }
+    // PASO 7: Se cambia List<Word> por LiveData<List<Word>>
+    @Query("SELECT * FROM word_table ORDER BY word ASC")
+    LiveData<List<Word>> getAlphabetizedWords();
 }
